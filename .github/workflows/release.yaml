@@ -1,20 +1,23 @@
 name: Release
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing release tag to publish (for example, v0.1.0)
+        description: Existing release tag to qualify (for example, v0.1.0)
         required: true
         type: string
+      publish:
+        type: boolean
+        required: true
+        default: false
+        description: Upload the qualified artifacts
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.event.release.tag_name || inputs.tag }}
+  group: release-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
@@ -23,11 +26,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      RELEASE_TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          ref: ${{ inputs.tag }}
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
@@ -61,6 +64,7 @@ jobs:
           retention-days: 7
 
   publish:
+    if: inputs.publish
     name: Publish to PyPI
     needs: build
     runs-on: ubuntu-latest

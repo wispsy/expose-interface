@@ -1,20 +1,35 @@
-# expose-interface
+<table>
+  <tr>
+    <td valign="middle">
+      <img src="docs/assets/expose-interface-avatar.png" width="75" alt="expose-interface mark" />
+    </td>
+    <td valign="middle">
+      <h1>expose-interface</h1>
+      <a href="#releases"><img src="https://img.shields.io/badge/CI-manual-lightgrey" alt="CI: manual" /></a>
+      <a href="https://pypi.org/project/expose-interface/"><img src="https://img.shields.io/pypi/v/expose-interface" alt="PyPI version" /></a>
+      <a href="#quickstart"><img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+" /></a>
+    </td>
+  </tr>
+</table>
+
 
 Export ordinary Python functions and bound methods as command line programs.
 The package uses the standard library and supports Python 3.11 and later.
 
-## Install
+## Quickstart
 
 ```sh
 python -m pip install expose-interface
 ```
 
+On a compatible [evok](https://github.com/wispsy/evok) project, run
+`ev add expose-interface` followed by `ev install`.
+
 ## Releases
 
-Publish a GitHub release with a tag matching the package version, such as
-`v0.1.0`. `.github/workflows/release.yaml` tests and verifies the distributions
-before publishing to PyPI through the `pypi` environment using Trusted Publishing.
-The workflow can also be run manually against an existing release tag.
+Run **CI** manually from GitHub Actions. Release qualification is also
+manual and accepts an existing version tag matching `pyproject.toml`.
+Uploads require explicit opt-in and use PyPI Trusted Publishing.
 
 ## Define an interface
 

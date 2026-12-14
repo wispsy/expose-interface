@@ -2,7 +2,8 @@
 name = "expose-interface"
 version = "0.1.0"
 description = "Export ordinary Python functions as command line programs."
-readme = "README.md"
+readme = "README-pypi.md"
+keywords = ["cli", "command-line", "python-functions", "argument-parsing"]
 authors = [
     { name = "ellainng", email = "299958882+ellainng@users.noreply.github.com" }
 ]
