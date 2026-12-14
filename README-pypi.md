@@ -14,9 +14,9 @@ On a compatible [evok](https://github.com/wispsy/evok) project, run
 
 ## Releases
 
-Run **CI** manually from GitHub Actions. Release qualification is also
-manual and accepts an existing version tag matching `pyproject.toml`.
-Uploads require explicit opt-in and use PyPI Trusted Publishing.
+Run **CI 🍑** manually on GitHub or in a GitLab branch pipeline. Dispatch
+the GitHub release workflow on a version tag matching `pyproject.toml`.
+PyPI Trusted Publishing requires a protected tag and explicit opt-in.
 
 ## Define an interface
 
