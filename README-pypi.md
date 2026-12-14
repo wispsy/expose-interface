@@ -174,12 +174,10 @@ decorators are aliases. [API details](https://github.com/wispsy/expose-interface
 ## Development
 
 ```sh
-uv sync --locked
-uv run python -m unittest discover -s tests -v
-uv build
+python scripts/verify.py
 ```
 
-The development interpreter is Python 3.14. CI tests the supported Python floor
+Evok 0.8.0 and Evok Build 0.2.0 support Python 3.11. Peaches runs on Python 3.12 and newer; plain unittest independently verifies the 3.11 floor. CI tests the supported Python floor
 and current interpreter on Linux, plus Windows and macOS. Distribution checks
 build a wheel/source archive and exercise an installed wheel outside the checkout.
 
