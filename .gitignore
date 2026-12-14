@@ -9,3 +9,8 @@ wheels/
 # Virtual environments
 .venv
 .consumer/
+
+.pilot-reports/
+evok.lock
+
+.consumer/

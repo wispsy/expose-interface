@@ -1,20 +1,35 @@
-# expose-interface
+<table>
+  <tr>
+    <td valign="middle">
+      <img src="docs/assets/expose-interface-avatar.png" width="75" alt="expose-interface mark" />
+    </td>
+    <td valign="middle">
+      <h1>expose-interface</h1>
+      <a href="#releases"><img src="https://img.shields.io/badge/CI%20%F0%9F%8D%91-manual-lightgrey" alt="CI: manual" /></a>
+      <a href="https://pypi.org/project/expose-interface/"><img src="https://img.shields.io/pypi/v/expose-interface" alt="PyPI version" /></a>
+      <a href="#quickstart"><img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+" /></a>
+    </td>
+  </tr>
+</table>
+
 
 Export ordinary Python functions and bound methods as command line programs.
 The package uses the standard library and supports Python 3.11 and later.
 
-## Install
+## Quickstart
 
 ```sh
 python -m pip install expose-interface
 ```
 
+On a compatible [evok](https://github.com/wispsy/evok) project, run
+`ev add expose-interface` followed by `ev install`.
+
 ## Releases
 
-Publish a GitHub release with a tag matching the package version, such as
-`v0.1.0`. `.github/workflows/release.yaml` tests and verifies the distributions
-before publishing to PyPI through the `pypi` environment using Trusted Publishing.
-The workflow can also be run manually against an existing release tag.
+Run **CI 🍑** manually on GitHub or in a GitLab branch pipeline. Dispatch
+the GitHub release workflow on a version tag matching `pyproject.toml`.
+PyPI Trusted Publishing requires a protected tag and explicit opt-in.
 
 ## Define an interface
 
@@ -172,12 +187,10 @@ decorators are aliases. [API details](docs/API.md) describe validation and defau
 ## Development
 
 ```sh
-uv sync --locked
-uv run python -m unittest discover -s tests -v
-uv build
+python scripts/verify.py
 ```
 
-The development interpreter is Python 3.14. CI tests the supported Python floor
+Evok 0.8.0 and Evok Build 0.2.0 support Python 3.11. Peaches runs on Python 3.12 and newer; plain unittest independently verifies the 3.11 floor. CI tests the supported Python floor
 and current interpreter on Linux, plus Windows and macOS. Distribution checks
 build a wheel/source archive and exercise an installed wheel outside the checkout.
 

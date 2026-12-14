@@ -2,11 +2,14 @@
 name = "expose-interface"
 version = "0.1.0"
 description = "Export ordinary Python functions as command line programs."
-readme = "README.md"
+readme = "README-pypi.md"
+keywords = ["cli", "command-line", "python-functions", "argument-parsing"]
 authors = [
     { name = "ellainng", email = "299958882+ellainng@users.noreply.github.com" }
 ]
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE.md"]
 dependencies = []
 
 [project.scripts]
@@ -17,5 +20,11 @@ Source = "https://github.com/wispsy/expose-interface"
 Issues = "https://github.com/wispsy/expose-interface/issues"
 
 [build-system]
-requires = ["uv_build>=0.12.19,<0.13.0"]
-build-backend = "uv_build"
+requires = ["evok-build==0.2.0"]
+build-backend = "evok_build.backend"
+
+[tool.evok-build]
+source-include = ["README.md", "LICENSE.md", "scripts/**", "tests/**", "consumer_tests/**", "examples/**", "docs/**", ".ci/**"]
+
+[tool.evok.workspace]
+members = []

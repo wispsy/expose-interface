@@ -1,0 +1,18 @@
+'CI 🍑':
+  parallel:
+    matrix:
+      - PYTHON_VERSION: ['3.11', '3.14']
+  image: python:${PYTHON_VERSION}-bookworm
+  stage: test
+  when: manual
+  allow_failure: false
+  timeout: 15m
+  script:
+    - git clone --no-checkout https://github.com/wispsy/hidden-moves.git .consumer
+    - git -C .consumer checkout 6fa99794301efcce34cbed56e7c7b7eef162a184
+    - python scripts/verify.py --hidden-moves .consumer
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - .pilot-reports/

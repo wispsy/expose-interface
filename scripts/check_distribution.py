@@ -3,7 +3,10 @@
 import argparse
 import os
 from pathlib import Path
-import shutil
+from email.parser import BytesParser
+import tomllib
+import venv
+import zipfile
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -19,20 +22,43 @@ def run(*command, cwd, environment, status=0, output=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--hidden-moves", type=Path, help="Optional actual consumer checkout for installed-wheel conformance.")
+    parser.add_argument("--ev", type=Path, required=True)
+    parser.add_argument("--dist", type=Path, required=True)
+    parser.add_argument("--tag")
     arguments = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    uv = shutil.which("uv")
-    if uv is None:
-        raise RuntimeError("Install the project's uv development/build tool first.")
+    project = tomllib.loads((root / "pyproject.toml").read_text())["project"]
+    if arguments.tag and arguments.tag != "v" + project["version"]:
+        parser.error("Tag must match the version")
+    library_dist = arguments.dist.resolve()
+    if library_dist.exists() and any(library_dist.iterdir()):
+        parser.error("Output directory must be empty")
+    ev = str(arguments.ev)
     environment = dict(os.environ)
     environment.pop("PYTHONPATH", None)
     environment.pop("VIRTUAL_ENV", None)
     with TemporaryDirectory(prefix="expose-distribution-") as directory:
         temporary = Path(directory)
-        library_dist = temporary / "library-dist"
-        run(uv, "build", str(root), "--out-dir", str(library_dist), cwd=temporary, environment=environment)
-        if not list(library_dist.glob("*.tar.gz")):
-            raise RuntimeError("Missing source distribution.")
+        run(ev, "build", "--backend", "declared", "--dist", str(library_dist), str(root), cwd=temporary, environment=environment)
+        wheel, = library_dist.glob("*.whl")
+        sdist, = library_dist.glob("*.tar.gz")
+        with zipfile.ZipFile(wheel) as archive:
+            meta = BytesParser().parsebytes(archive.read(next(x for x in archive.namelist() if x.endswith("/METADATA"))))
+            assert meta["Name"] == project["name"] and meta["Version"] == project["version"]
+            assert meta["Requires-Python"] == ">=3.11" and not meta.get_all("Requires-Dist")
+            assert meta.get_payload(decode=True).decode("utf-8").strip() == (root / project["readme"]).read_text().strip()
+        source_env = temporary / "source-env"
+        venv.EnvBuilder(with_pip=True).create(source_env)
+        source_python = str(source_env / ("Scripts/python.exe" if os.name == "nt" else "bin/python"))
+        run(source_python, "-m", "pip", "--isolated", "install", "--index-url", "https://pypi.org/simple/",
+            "--no-deps", str(sdist), cwd=temporary, environment=environment)
+        run(source_python, "-m", "pip", "check", cwd=temporary, environment=environment)
+        run(source_python, "-I", "-c", "import expose_interface; import sys; from pathlib import Path; assert Path(expose_interface.__file__).is_relative_to(Path(sys.prefix))",
+            cwd=temporary, environment=environment)
+        run(source_python, "-I", "-m", "unittest", "discover", "-s", str(root / "tests"), "-v",
+            cwd=temporary, environment=environment)
+        source_cli = source_env / ("Scripts/expose-interface.exe" if os.name == "nt" else "bin/expose-interface")
+        run(str(source_cli), "--help", cwd=temporary, environment=environment)
         consumer = temporary / "consumer"
         source = consumer / "src" / "fixture_consumer"
         source.mkdir(parents=True)
@@ -45,8 +71,8 @@ dependencies = ["expose-interface==0.1.0"]
 expose-fixture = "fixture_consumer:main"
 ef = "fixture_consumer:main"
 [build-system]
-requires = ["uv_build>=0.12.19,<0.13.0"]
-build-backend = "uv_build"
+requires = ["evok-build==0.2.0"]
+build-backend = "evok_build.backend"
 ''')
         (source / "__init__.py").write_text('''from expose_interface import CommandError, Interface, flag
 app = Interface("fixture", description="Installed consumer interface.")
@@ -67,16 +93,16 @@ main = app.main
 ''')
         (source / "__main__.py").write_text("from . import main\nmain()\n")
         consumer_dist = temporary / "consumer-dist"
-        run(uv, "build", str(consumer), "--out-dir", str(consumer_dist), cwd=temporary, environment=environment)
+        run(ev, "build", "--backend", "declared", "--dist", str(consumer_dist), str(consumer), cwd=temporary, environment=environment)
         wheel_env = temporary / "wheel-env"
-        run(uv, "venv", str(wheel_env), "--python", sys.executable, cwd=temporary, environment=environment)
+        venv.EnvBuilder(with_pip=True).create(wheel_env)
         binaries = wheel_env / ("Scripts" if os.name == "nt" else "bin")
         python = str(binaries / ("python.exe" if os.name == "nt" else "python"))
         wheels = [*library_dist.glob("*.whl"), *consumer_dist.glob("*.whl")]
         if len(wheels) != 2:
             raise RuntimeError("Expected one library wheel and one consumer wheel.")
-        run(uv, "pip", "install", "--python", python, *map(str, wheels), cwd=temporary, environment=environment)
-        run(uv, "pip", "check", "--python", python, cwd=temporary, environment=environment)
+        run(python, "-m", "pip", "--isolated", "install", "--no-index", *map(str, wheels), cwd=temporary, environment=environment)
+        run(python, "-m", "pip", "check", cwd=temporary, environment=environment)
         run(python, "-I", "-c", "from pathlib import Path; from importlib.metadata import distribution; import expose_interface; import sys; assert not distribution('expose-interface').requires; assert not Path(expose_interface.__file__).is_relative_to(Path(sys.argv[1]))", str(root), cwd=temporary, environment=environment)
         run(python, "-m", "unittest", "discover", "-s", str(root / "tests"), "-v", cwd=temporary, environment=environment)
         for name in ("expose-fixture", "ef"):
