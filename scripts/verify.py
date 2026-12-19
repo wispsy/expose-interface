@@ -34,7 +34,11 @@ def main():
         bin_dir = tools / ("Scripts" if os.name == "nt" else "bin")
         suffix = ".exe" if os.name == "nt" else ""
         python, ev = (bin_dir / (name + suffix) for name in ("python", "ev"))
-        pip = (python, "-m", "pip", "--isolated", "--disable-pip-version-check")
+        pip_module = ("-m", "pip")
+        if os.name == "nt":
+            # pip may block the wheel ZIP codec's first import during install.
+            pip_module = ("-I", "-c", "import encodings.cp437; import runpy; runpy.run_module('pip', run_name='__main__')")
+        pip = (python, *pip_module, "--isolated", "--disable-pip-version-check")
         for requirement in ("bootstrap",):
             run(*pip, "install", "--index-url", "https://pypi.org/simple/", "--only-binary=:all:",
                 "--require-hashes", "-r", ROOT / ".ci" / f"{requirement}.txt")

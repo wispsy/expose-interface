@@ -66,14 +66,14 @@ def main():
 name = "fixture-consumer"
 version = "0.0.0"
 requires-python = ">=3.11"
-dependencies = ["expose-interface==0.1.0"]
+dependencies = ["expose-interface=={version}"]
 [project.scripts]
 expose-fixture = "fixture_consumer:main"
 ef = "fixture_consumer:main"
 [build-system]
 requires = ["evok-build==0.2.0"]
 build-backend = "evok_build.backend"
-''')
+'''.format(version=project["version"]))
         (source / "__init__.py").write_text('''from expose_interface import CommandError, Interface, flag
 app = Interface("fixture", description="Installed consumer interface.")
 @app.program(name=None)

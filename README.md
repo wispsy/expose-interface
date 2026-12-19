@@ -1,13 +1,13 @@
 <table>
   <tr>
     <td valign="middle">
-      <img src="docs/assets/expose-interface-avatar.png" width="75" alt="expose-interface mark" />
+      <img src="https://raw.githubusercontent.com/wispsy/expose-interface/main/docs/assets/expose-interface-avatar.png" width="75" alt="expose-interface mark" />
     </td>
     <td valign="middle">
       <h1>expose-interface</h1>
-      <a href="#releases"><img src="https://img.shields.io/badge/CI%20%F0%9F%8D%91-manual-lightgrey" alt="CI: manual" /></a>
-      <a href="https://pypi.org/project/expose-interface/"><img src="https://img.shields.io/pypi/v/expose-interface" alt="PyPI version" /></a>
-      <a href="#quickstart"><img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+" /></a>
+      <a href="https://github.com/wispsy/expose-interface/actions/workflows/checks.yaml"><img src="https://img.shields.io/badge/CI%20%F0%9F%8D%91-private-blue" alt="CI 🍑 | private" /></a>
+      <a href="https://pypi.org/project/expose-interface/"><img src="https://img.shields.io/pypi/v/expose-interface" alt="pypi | version" /></a>
+      <a href="#quickstart"><img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="python | 3.11+" /></a>
     </td>
   </tr>
 </table>
@@ -22,7 +22,7 @@ The package uses the standard library and supports Python 3.11 and later.
 python -m pip install expose-interface
 ```
 
-On a compatible [evok](https://github.com/wispsy/evok) project, run
+On a compatible [Evok](https://github.com/wispsy/evok) project, run
 `ev add expose-interface` followed by `ev install`.
 
 ## Releases
@@ -182,7 +182,7 @@ For module-level decorators, `@program(interface=".")` registers on the defining
 module's default interface; `get_interface().main` exports it. Declare a named
 module interface with `interface("tools")`; duplicate declarations in that
 module raise `DefinitionError`. The `program`, `expose`, `command` and `cli`
-decorators are aliases. [API details](docs/API.md) describe validation and defaults.
+decorators are aliases. [API details](https://github.com/wispsy/expose-interface/blob/main/docs/API.md) describe validation and defaults.
 
 ## Development
 
@@ -199,6 +199,6 @@ Releases and package publication are separate from source development.
 The [design and task queue](https://github.com/wispsy/expose-interface/issues/1)
 tracks the initial contract and Hidden Moves adoption.
 
-The [Hidden Moves adapter and conformance suite](docs/HIDDEN_MOVES.md) verify
+The [Hidden Moves adapter and conformance suite](https://github.com/wispsy/expose-interface/blob/main/docs/HIDDEN_MOVES.md) verify
 nested commands, provider loading, JSON contracts and async results against the
 real consumer API without adding consumer dependencies to this library.
